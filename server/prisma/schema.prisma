@@ -1,0 +1,42 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DB_URI")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  login         String  @id
+  password_hash String
+  role          String
+  scores        Score[]
+
+  @@map("users")
+}
+
+model Round {
+  uuid           String   @id @default(uuid())
+  start_datetime DateTime
+  end_datetime   DateTime
+  status         String
+  scores         Score[]
+
+  @@map("rounds")
+}
+
+model Score {
+  id    Int    @id @default(autoincrement())
+  user  String
+  round String
+  taps  Int    @default(0)
+
+  userRef  User  @relation(fields: [user], references: [login], onDelete: Cascade)
+  roundRef Round @relation(fields: [round], references: [uuid], onDelete: Cascade)
+
+  @@unique([user, round], name: "user_round")
+  @@index([round])
+  @@index([user])
+  @@map("scores")
+}
